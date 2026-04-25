@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<!-- ✅ iPhone Home Screen / PWA tags -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Credit">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0d12">
+
+<!-- ✅ Inline app manifest (no external file needed) -->
+<link rel="manifest" href="data:application/manifest+json,{
+  %22name%22:%22Credit%20Tracker%22,
+  %22short_name%22:%22Credit%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22background_color%22:%22%230d0d12%22,
+  %22theme_color%22:%22%230d0d12%22,
+  %22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%230d0d12'/%3E%3Ctext%20y='.9em'%20font-size='80'%20x='10'%3E💳%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22any%22,%22type%22:%22image/svg+xml%22}]
+}">
+
+<!-- ✅ Apple touch icon (shows on home screen) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d0d12'/><text y='.9em' font-size='80' x='10'>💳</text></svg>">
+
+<title>Credit Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0d0d12;color:#fff;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;min-height:100%;padding-bottom:env(safe-area-inset-bottom,20px)}
+body{background-image:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(0,200,150,.09) 0%,transparent 55%)}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+
+.hdr{background:rgba(13,13,18,.97);padding:env(safe-area-inset-top,44px) 18px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:flex-end;position:sticky;top:0;z-index:20}
+.hdr-eye{font-size:9px;letter-spacing:2.5px;color:rgba(255,255,255,.25);text-transform:uppercase;margin-bottom:4px}
+.hdr-title{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.badge{font-size:11px;font-weight:700;border-radius:20px;padding:5px 13px;border:1px solid}
+
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+
+.sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:16px 0 13px}
+.sb{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px}
+.sl{font-size:9px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px}
+.sv{font-size:17px;font-weight:800;line-height:1.1}
+.ss{font-size:9px;color:rgba(255,255,255,.25);margin-top:3px}
+
+.ob{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:13px 16px;margin-bottom:16px}
+.ob-top{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12px;color:rgba(255,255,255,.4)}
+.ob-p{font-weight:700}
+.tr{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.fi{height:100%;border-radius:4px;transition:width .5s ease}
+.m30{position:absolute;top:0;left:30%;width:1px;height:100%;background:rgba(255,255,255,.25)}
+.ob-h{font-size:10px;color:rgba(255,255,255,.18);margin-top:5px}
+
+.sec{font-size:9px;letter-spacing:2.5px;color:rgba(255,255,255,.2);text-transform:uppercase;margin-bottom:9px}
+.cl{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-left-width:3px;border-radius:12px;padding:14px 15px}
+.ct{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rk{font-size:11px;color:rgba(255,255,255,.2);font-weight:700;flex-shrink:0}
+.cn{font-size:16px;font-weight:800;letter-spacing:-.2px}
+.ab{font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px;border:1px solid}
+.ctip{font-size:11px;color:rgba(255,255,255,.28);margin-top:3px}
+.ub{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;position:relative;margin:9px 0 5px}
+.uf{height:100%;border-radius:3px;transition:width .45s ease}
+.um{position:absolute;top:0;left:30%;width:1px;height:100%;background:rgba(255,255,255,.2)}
+.cf{display:flex;justify-content:space-between;align-items:center}
+.cm{font-size:11px;color:rgba(255,255,255,.25)}
+.cs{font-size:11px;font-weight:700}
+
+.ir{display:flex;align-items:center;gap:7px;margin-top:10px}
+.il{font-size:10px;color:rgba(255,255,255,.25);flex-shrink:0}
+.iw{position:relative;flex:1}
+.ip{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.35);font-size:14px;pointer-events:none}
+.bi{width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.1);border-radius:9px;color:#fff;font-size:16px;font-weight:700;padding:9px 10px 9px 24px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s}
+.ic{font-size:10px;color:rgba(255,255,255,.22);flex-shrink:0}
+
+.odw{display:none;margin-top:8px;background:rgba(232,96,90,.1);border:1px solid rgba(232,96,90,.25);border-radius:10px;padding:10px 13px;font-size:12px;color:rgba(255,150,140,.95);line-height:1.4}
+
+.chk{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:13px;padding:15px 17px;margin-top:16px}
+.cht{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.2);text-transform:uppercase;margin-bottom:11px}
+.chi{font-size:12px;color:rgba(255,255,255,.38);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.chi:last-child{border-bottom:none;padding-bottom:0}
+.chd{color:#00C896;flex-shrink:0}
+
+.toast{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(0,200,150,.15);border:1px solid rgba(0,200,150,.3);color:#00C896;font-size:12px;font-weight:700;padding:8px 22px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:100;white-space:nowrap}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-eye">Sorted by APR · Lowest First</div>
+    <div class="hdr-title">Credit Tracker</div>
+  </div>
+  <div class="badge" id="badge" style="color:#00C896;background:rgba(0,200,150,.12);border-color:rgba(0,200,150,.35)">Excellent</div>
+</div>
+
+<div class="wrap">
+  <div class="sg">
+    <div class="sb"><div class="sl">Used</div><div class="sv" id="sU">£0</div><div class="ss" id="sOf">of £4,200</div></div>
+    <div class="sb"><div class="sl">Utilisation</div><div class="sv" id="sP">0%</div><div class="ss" id="sSb">✓ Under 30%</div></div>
+    <div class="sb"><div class="sl">Available</div><div class="sv" id="sA">£4,200</div><div class="ss">5 cards</div></div>
+  </div>
+
+  <div class="ob">
+    <div class="ob-top"><span>Overall utilisation</span><span class="ob-p" id="obP">0.0%</span></div>
+    <div class="tr"><div class="fi" id="obF" style="width:0%"></div><div class="m30"></div></div>
+    <div class="ob-h">Keep the bar left of the 30% marker</div>
+  </div>
+
+  <div class="sec">Your Cards · Lowest APR First</div>
+  <div class="cl" id="cList"></div>
+
+  <div class="sec">Overdraft · Emergency Only</div>
+  <div class="cl">
+    <div class="card" style="border-left-color:#FF6B35">
+      <div class="ct"><span class="cn">Monzo Overdraft</span><span class="ab" style="color:#F4A836;background:rgba(244,168,54,.12);border-color:rgba(244,168,54,.3)">~39% EAR</span></div>
+      <div class="ctip">Emergency only — very expensive, clear ASAP</div>
+      <div class="ub"><div class="uf" id="f-od" style="width:0%;background:#FF6B35"></div><div class="um"></div></div>
+      <div class="cf"><span class="cm" id="m-od">0% · £1,000 left</span><span class="cs" id="s-od" style="color:#00C896">● Good</span></div>
+      <div class="ir">
+        <span class="il">Balance</span>
+        <div class="iw"><span class="ip">£</span>
+          <input class="bi" type="number" min="0" max="1000" step="1" placeholder="0" inputmode="decimal" id="i-od">
+        </div>
+        <span class="ic">/ £1,000</span>
+      </div>
+    </div>
+  </div>
+  <div class="odw" id="odW"></div>
+
+  <div class="chk">
+    <div class="cht">Monthly Checklist</div>
+    <div class="chi"><span class="chd">✓</span>Direct debits active on every card</div>
+    <div class="chi"><span class="chd">✓</span>No single card over 30% utilisation</div>
+    <div class="chi"><span class="chd">✓</span>Overall utilisation under 30%</div>
+    <div class="chi"><span class="chd">✓</span>No cash withdrawals on any card</div>
+    <div class="chi"><span class="chd">✓</span>Overdraft = £0 at all times</div>
+    <div class="chi"><span class="chd">✓</span>Spend on Barclaycard first — lowest APR</div>
+  </div>
+</div>
+
+<div class="toast" id="t">✓ Saved</div>
+
+<script>
+var C=[
+  {id:"bc",name:"Barclaycard",limit:800, apr:29.9, color:"#00C896",tip:"Lowest APR — use for everyday spending"},
+  {id:"mf",name:"Monzo Flex", limit:750, apr:34.0, color:"#5B8DEF",tip:"0% on 3-month splits — use wisely"},
+  {id:"aq",name:"Aqua",       limit:1200,apr:34.44,color:"#E8605A",tip:"Credit builder — one subscription only"},
+  {id:"po",name:"Post Office",limit:1250,apr:36.0, color:"#F4A836",tip:"Moderate APR — always pay in full"},
+  {id:"th",name:"Thimbl",     limit:200, apr:49.9, color:"#C45EFF",tip:"Highest APR — one small purchase/month"}
+];
+var TL=C.reduce(function(s,c){return s+c.limit},0);
+var B={};
+try{var sv=localStorage.getItem("ct4");if(sv)B=JSON.parse(sv)}catch(e){}
+
+function g(n){return"\u00a3"+Number(n||0).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function ac(a){return a<32?"#00C896":a<38?"#F4A836":"#E8605A"}
+function uc(p,c){return p<=30?c:p<=60?"#F4A836":"#E8605A"}
+
+var L=document.getElementById("cList");
+C.forEach(function(c,i){
+  var a=ac(c.apr);
+  var d=document.createElement("div");
+  d.className="card";
+  d.style.borderLeftColor=c.color;
+  d.innerHTML=
+    '<div class="ct"><span class="rk">'+(i+1)+'</span><span class="cn">'+c.name+'</span>'+
+    '<span class="ab" style="color:'+a+';background:'+a+'18;border-color:'+a+'33">'+c.apr+'% APR</span></div>'+
+    '<div class="ctip">'+c.tip+'</div>'+
+    '<div class="ub"><div class="uf" id="f-'+c.id+'" style="width:0%;background:'+c.color+'"></div><div class="um"></div></div>'+
+    '<div class="cf"><span class="cm" id="m-'+c.id+'">0% \u00b7 '+g(c.limit)+' left</span>'+
+    '<span class="cs" id="s-'+c.id+'" style="color:#00C896">\u25cf Good</span></div>'+
+    '<div class="ir"><span class="il">Balance</span><div class="iw"><span class="ip">\u00a3</span>'+
+    '<input class="bi" type="number" min="0" max="'+c.limit+'" step="1" placeholder="0" inputmode="decimal" id="i-'+c.id+'"></div>'+
+    '<span class="ic">/ '+g(c.limit)+'</span></div>';
+  L.appendChild(d);
+
+  // Attach events after element is in DOM — avoids inline handler escaping bugs
+  var inp=document.getElementById("i-"+c.id);
+  if(inp){
+    inp.addEventListener("input",function(){go(c.id,c.limit,c.color,this.value)});
+    inp.addEventListener("focus",function(){this.style.borderColor=c.color});
+    inp.addEventListener("blur", function(){this.style.borderColor="rgba(255,255,255,.1)"});
+  }
+});
+
+// Restore saved values
+C.forEach(function(c){var e=document.getElementById("i-"+c.id);if(e&&B[c.id]!=null)e.value=B[c.id]});
+var oe=document.getElementById("i-od");
+if(oe){
+  if(B.od!=null)oe.value=B.od;
+  oe.addEventListener("input",function(){go("od",1000,"#FF6B35",this.value)});
+  oe.addEventListener("focus",function(){this.style.borderColor="#FF6B35"});
+  oe.addEventListener("blur", function(){this.style.borderColor="rgba(255,255,255,.1)"});
+}
+all();
+
+var tt;
+function toast(){
+  var e=document.getElementById("t");
+  e.classList.add("on");
+  clearTimeout(tt);
+  tt=setTimeout(function(){e.classList.remove("on")},1400);
+}
+
+function go(id,lim,col,val){
+  var num=parseFloat(val);
+  // Clamp value to valid range
+  if(!isNaN(num)){
+    num=Math.max(0,Math.min(num,lim));
+    B[id]=num;
+  } else {
+    delete B[id];
+  }
+  try{localStorage.setItem("ct4",JSON.stringify(B))}catch(e){}
+  toast();
+  card(id,lim,col,isNaN(num)?0:num);
+  sum();
+}
+
+function card(id,lim,col,used){
+  var p=Math.min((used/lim)*100,100);
+  var sc=p<=30?"#00C896":p<=60?"#F4A836":"#E8605A";
+  var sl=p<=30?"Good":p<=60?"Watch":"High";
+  var f=document.getElementById("f-"+id);
+  var m=document.getElementById("m-"+id);
+  var s=document.getElementById("s-"+id);
+  if(f){f.style.width=p+"%";f.style.background=uc(p,col)}
+  if(m)m.textContent=Math.round(p)+"% \u00b7 "+g(lim-used)+" left";
+  if(s){s.textContent="\u25cf "+sl;s.style.color=sc}
+}
+
+function sum(){
+  var u=C.reduce(function(s,c){return s+(B[c.id]||0)},0);
+  var p=TL>0?(u/TL)*100:0;
+  var oc=p<=30?"#00C896":p<=60?"#F4A836":"#E8605A";
+  var ol=p<=30?"Excellent":p<=60?"Caution":"Critical";
+  document.getElementById("sU").textContent=g(u);
+  document.getElementById("sOf").textContent="of "+g(TL);
+  document.getElementById("sP").textContent=p.toFixed(1)+"%";
+  document.getElementById("sSb").textContent=p<=30?"\u2713 Under 30%":"\u26a0 Above 30%";
+  document.getElementById("sA").textContent=g(TL-u);
+  var op=document.getElementById("obP");op.textContent=p.toFixed(1)+"%";op.style.color=oc;
+  var of=document.getElementById("obF");of.style.width=Math.min(p,100)+"%";of.style.background="linear-gradient(90deg,#00C896,"+oc+")";
+  var b=document.getElementById("badge");b.textContent=ol;b.style.color=oc;b.style.background=oc+"18";b.style.borderColor=oc+"44";
+  var od=B.od||0;
+  var ow=document.getElementById("odW");
+  if(od>0){ow.style.display="block";ow.textContent="\u26a0 \u00a3"+od+" at ~39% EAR \u2014 clear this before anything else."}
+  else ow.style.display="none";
+}
+
+function all(){
+  C.forEach(function(c){card(c.id,c.limit,c.color,B[c.id]||0)});
+  card("od",1000,"#FF6B35",B.od||0);
+  sum();
+}
+
+// Register a minimal service worker inline so Safari treats this as a proper PWA
+if("serviceWorker" in navigator){
+  var sw='self.addEventListener("fetch",function(e){e.respondWith(fetch(e.request).catch(function(){return new Response("Offline",{status:503})}))})';
+  var blob=new Blob([sw],{type:"application/javascript"});
+  var url=URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(function(){});
+}
+</script>
+
+</body>
+</html>
